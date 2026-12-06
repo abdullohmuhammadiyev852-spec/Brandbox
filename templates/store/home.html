@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}brandbox — Bosh sahifa{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    {% with birinchi=slaydlar.first %}
+    <div class="hero-card" id="heroCard">
+        <video
+            class="hero-video"
+            id="heroVideo"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            {% if birinchi and birinchi.video %}
+                src="{{ birinchi.video.url }}"
+            {% else %}
+                style="display: none;"
+            {% endif %}
+        ></video>
+
+        <img
+            class="hero-bg-img"
+            id="heroBgImg"
+            alt="Reklama"
+            {% if birinchi and not birinchi.video and birinchi.rasm %}
+                src="{{ birinchi.rasm.url }}"
+            {% else %}
+                style="display: none;"
+            {% endif %}
+        >
+
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <span class="hero-badge" id="heroBadge">
+                {% if birinchi %}{{ birinchi.yorliq }}{% else %}YANGI TO'PLAM{% endif %}
+            </span>
+            <h1 id="heroTitle">
+                {% if birinchi %}{{ birinchi.sarlavha }}{% else %}Asl brendlar bir joyda{% endif %}
+            </h1>
+            <p id="heroSubtitle">
+                {% if birinchi %}{{ birinchi.tavsif }}{% else %}Nike, Adidas, Skechers va boshqa brendlarning saralangan modellari.{% endif %}
+            </p>
+            <a
+                href="{% if birinchi %}{{ birinchi.tugma_havola }}{% else %}{% url 'store:catalog' %}{% endif %}"
+                class="hero-cta"
+                id="heroCta"
+            >
+                {% if birinchi %}{{ birinchi.tugma_matni }}{% else %}Katalogga o'tish →{% endif %}
+            </a>
+        </div>
+
+        {% if slaydlar|length > 1 %}
+        <div class="hero-dots" aria-label="Slaydlar">
+            {% for s in slaydlar %}
+                <button
+                    type="button"
+                    class="hero-dot {% if forloop.first %}active{% endif %}"
+                    data-slide="{{ forloop.counter0 }}"
+                    aria-label="{{ forloop.counter }}-slayd"
+                ></button>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endwith %}
+
+    <script id="heroSlidesData" type="application/json">{{ slaydlar_json|safe }}</script>
+</section>
+
+<section class="brands-strip" id="katalog">
+    <div class="section-head">
+        <h2>Brendlar</h2>
+        <div class="brand-pills">
+            {% for brend in brendlar %}
+                <a href="{% url 'store:catalog' %}?brend={{ brend.slug }}" class="brand-pill">{{ brend.nomi }}</a>
+            {% empty %}
+                <span class="empty-note">Admin paneldan brend qo'shing</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="products-grid">
+        {% for mahsulot in mahsulotlar %}
+            <article class="product-card" id="mahsulot-{{ mahsulot.slug }}">
+                <a href="{% url 'store:product_detail' mahsulot.slug %}" class="card-link">
+                    <div class="product-img-wrap">
+                        {% if mahsulot.yangi %}
+                            <span class="badge">Yangi</span>
+                        {% elif mahsulot.bestseller %}
+                            <span class="badge">Bestseller</span>
+                        {% endif %}
+
+                        {% if mahsulot.asosiy_rasm %}
+                            <img src="{{ mahsulot.asosiy_rasm }}" alt="{{ mahsulot.nomi }}">
+                        {% else %}
+                            <div class="product-placeholder">{{ mahsulot.kategoriya.brend.nomi }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="product-meta">
+                        <span class="product-cat">{{ mahsulot.kategoriya.brend.nomi }} • {{ mahsulot.kategoriya.nomi }}</span>
+                        <h3>{{ mahsulot.nomi }}</h3>
+                        {% if mahsulot.boshlangich_narx %}
+                            <p class="product-price">{{ mahsulot.boshlangich_narx }} so'm</p>
+                        {% endif %}
+                    </div>
+                </a>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <h3>Hali mahsulot qo'shilmagan</h3>
+                <p>Admin panelga kirib, avval Brend, keyin uning bo'limi va mahsulot qo'shing.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

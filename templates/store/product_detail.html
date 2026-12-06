@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ mahsulot.nomi }} — {{ mahsulot.kategoriya.brend.nomi }} — brandbox{% endblock %}
+
+{% block content %}
+<section class="detail-page" id="productDetailApp">
+    <div class="detail-left">
+        <div class="gallery-stage">
+            <img id="mainGalleryImg" src="{{ mahsulot.asosiy_rasm|default:'' }}" alt="{{ mahsulot.nomi }}">
+            <div id="galleryPlaceholder" class="gallery-placeholder" {% if mahsulot.asosiy_rasm %}style="display:none"{% endif %}>
+                {{ mahsulot.nomi }}
+            </div>
+        </div>
+
+        <div class="gallery-controls">
+            <div class="gallery-arrows">
+                <button type="button" class="arrow-btn" id="prevImgBtn" aria-label="Oldingi rasm">←</button>
+                <button type="button" class="arrow-btn" id="nextImgBtn" aria-label="Keyingi rasm">→</button>
+            </div>
+            <span class="gallery-counter" id="galleryCounter">1 / 1</span>
+        </div>
+
+        <div class="accordion-list">
+            <div class="accordion-item">
+                <button type="button" class="accordion-trigger" data-acc="acc1">
+                    <span>O'lcham va moslik</span>
+                    <span class="acc-sign">+</span>
+                </button>
+                <div class="accordion-body" id="acc1">
+                    <div>
+                        <p>O'lchamni tanlashdan oldin variantlar ro'yxatini tekshiring. Agar ikki o'lcham o'rtasida ikkilansangiz, kattaroq o'lchamni tanlash tavsiya etiladi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button type="button" class="accordion-trigger" data-acc="acc2">
+                    <span>Yetkazib berish va qaytarish</span>
+                    <span class="acc-sign">+</span>
+                </button>
+                <div class="accordion-body" id="acc2">
+                    <div>
+                        <p>Buyurtmalar tez rasmiylashtiriladi va yetkazib beriladi. Mahsulot asl holatida va kiyilmagan holda qaytarish shartlariga mos bo'lishi kerak.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button type="button" class="accordion-trigger" data-acc="acc3">
+                    <span>Batafsil ma'lumot</span>
+                    <span class="acc-sign">+</span>
+                </button>
+                <div class="accordion-body" id="acc3">
+                    <div>
+                        <p>{{ mahsulot.batafsil_malumot|default:mahsulot.qisqa_tarif|default:"Original brend mahsuloti." }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-right">
+        <div class="breadcrumb">
+            <a href="{% url 'store:home' %}">Bosh sahifa</a> /
+            <a href="{% url 'store:catalog' %}?brend={{ mahsulot.kategoriya.brend.slug }}">{{ mahsulot.kategoriya.brend.nomi }}</a> /
+            <a href="{% url 'store:catalog' %}?brend={{ mahsulot.kategoriya.brend.slug }}&bolim={{ mahsulot.kategoriya.slug }}">{{ mahsulot.kategoriya.nomi }}</a> /
+            <span>{{ mahsulot.nomi }}</span>
+        </div>
+
+        <h1 class="detail-title">{{ mahsulot.nomi }}</h1>
+
+        <div class="detail-badges">
+            {% if mahsulot.bestseller %}
+                <span class="tag-outline">BESTSELLER</span>
+            {% endif %}
+            {% if mahsulot.yangi %}
+                <span class="tag-outline">YANGI</span>
+            {% endif %}
+        </div>
+
+        <div class="detail-price-row">
+            <span class="detail-price" id="detailPrice">
+                {% if birinchi_variant %}{{ birinchi_variant.narxi }} so'm{% else %}Narx ko'rsatilmagan{% endif %}
+            </span>
+            <span class="detail-old-price" id="detailOldPrice"></span>
+        </div>
+
+        {% if mahsulot.qisqa_tarif %}
+            <p class="detail-desc">{{ mahsulot.qisqa_tarif }}</p>
+        {% endif %}
+
+        {% if ranglar %}
+            <div class="option-block">
+                <div class="option-label">Rang: <strong id="selectedColorLabel">{{ ranglar.0.rangi }}</strong></div>
+                <div class="color-swatches" id="colorSwatches">
+                    {% for r in ranglar %}
+                        <button
+                            type="button"
+                            class="swatch-btn {% if forloop.first %}active{% endif %}"
+                            data-color="{{ r.rangi }}"
+                            title="{{ r.rangi }}"
+                        >
+                            {% if r.rasmi %}
+                                <img src="{{ r.rasmi }}" alt="{{ r.rangi }}">
+                            {% else %}
+                                <span class="swatch-dot" style="background: {{ r.rang_kodi }};"></span>
+                            {% endif %}
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="gender-tabs" id="genderTabs">
+            <button type="button" class="gender-btn active" data-gender="erkaklar">Erkaklar</button>
+            <button type="button" class="gender-btn" data-gender="ayollar">Ayollar</button>
+            <button type="button" class="gender-btn" data-gender="uniseks">Uniseks</button>
+            <button type="button" class="gender-btn" data-gender="bolalar">Bolalar</button>
+        </div>
+
+        <div class="option-block">
+            <div class="size-header-row">
+                <span class="option-label">O'lchamni tanlang</span>
+                <span class="stock-hint" id="stockHint"></span>
+            </div>
+            <div class="size-grid" id="sizeGrid"></div>
+            <input type="hidden" id="selectedVariantId" value="">
+        </div>
+
+        <div class="action-buttons">
+            <button type="button" class="btn-primary-dark" id="buyNowBtn">Hoziroq sotib olish</button>
+            <button type="button" class="btn-secondary-light" id="addToBagBtn">Savatchaga qo'shish</button>
+        </div>
+    </div>
+</section>
+
+<script id="variantsData" type="application/json">{{ variants_json|safe }}</script>
+{% endblock %}

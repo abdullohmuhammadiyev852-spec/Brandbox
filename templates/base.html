@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}brandbox{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="top-announcement">
+        Faqat original brendlar • Barcha bo'limlar admin paneldan boshqariladi
+    </div>
+
+    <header class="site-header" id="siteHeader">
+        <div class="header-inner">
+            <a href="{% url 'store:home' %}" class="brand-logo" aria-label="brandbox">
+                <svg class="logo-dots" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+                    <circle cx="18" cy="4" r="2.2" fill="currentColor"/>
+                    <circle cx="11" cy="9" r="2.2" fill="currentColor"/>
+                    <circle cx="25" cy="9" r="2.2" fill="currentColor"/>
+                    <circle cx="6" cy="14" r="2.2" fill="currentColor"/>
+                    <circle cx="18" cy="14" r="2.2" fill="currentColor"/>
+                    <circle cx="30" cy="14" r="2.2" fill="currentColor"/>
+                    <circle cx="6" cy="19" r="2.2" fill="currentColor"/>
+                    <circle cx="18" cy="19" r="2.2" fill="currentColor"/>
+                    <circle cx="30" cy="19" r="2.2" fill="currentColor"/>
+                    <circle cx="6" cy="24" r="2.2" fill="currentColor"/>
+                    <circle cx="18" cy="24" r="2.2" fill="currentColor"/>
+                    <circle cx="30" cy="24" r="2.2" fill="currentColor"/>
+                    <circle cx="11" cy="29" r="2.2" fill="currentColor"/>
+                    <circle cx="25" cy="29" r="2.2" fill="currentColor"/>
+                    <circle cx="18" cy="33" r="2.2" fill="currentColor"/>
+                </svg>
+                <span class="logo-text">brandbox</span>
+            </a>
+
+            <nav class="main-nav" aria-label="Brendlar menyusi">
+                {% for brend in nav_brendlar %}
+                    <button
+                        type="button"
+                        class="nav-brand-btn"
+                        data-brand-target="mega-{{ brend.slug }}"
+                    >
+                        {{ brend.nomi }}
+                    </button>
+                {% endfor %}
+                <a href="{% url 'store:catalog' %}" class="nav-link-item">Blog / Brendlar</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="openSearchBtn" aria-label="Qidiruv">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+                <button type="button" class="icon-btn cart-btn" id="openCartBtn" aria-label="Savatcha">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 7h12l-1 13H7L6 7z"></path>
+                        <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+                    </svg>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+
+        {% for brend in nav_brendlar %}
+            <div class="mega-menu" id="mega-{{ brend.slug }}">
+                <div class="mega-menu-inner">
+                    <div class="mega-featured">
+                        {% for bolim in brend.kategoriyalar.all %}
+                            {% for mahsulot in bolim.mahsulotlar.all|slice:":2" %}
+                                {% if mahsulot.faol %}
+                                    <a href="{% url 'store:product_detail' mahsulot.slug %}" class="mega-product-card">
+                                        <div class="mega-thumb">
+                                            {% if mahsulot.asosiy_rasm %}
+                                                <img src="{{ mahsulot.asosiy_rasm }}" alt="{{ mahsulot.nomi }}">
+                                            {% else %}
+                                                <div class="placeholder-box">{{ mahsulot.nomi|slice:":1" }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <span class="mega-pill">{{ mahsulot.nomi }}</span>
+                                        <small>{{ bolim.nomi }}</small>
+                                    </a>
+                                {% endif %}
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="mega-categories">
+                        <div class="mega-col-title">{{ brend.nomi }} bo'limlari</div>
+                        <ul>
+                            {% for bolim in brend.kategoriyalar.all %}
+                                {% if bolim.faol %}
+                                    <li>
+                                        <a href="{% url 'store:catalog' %}?brend={{ brend.slug }}&bolim={{ bolim.slug }}">
+                                            {{ bolim.nomi }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% empty %}
+                                <li class="empty-note">Hali bo'lim qo'shilmagan</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="mega-side">
+                        <div class="mega-col-title">Barcha modellar</div>
+                        <a href="{% url 'store:catalog' %}?brend={{ brend.slug }}" class="mega-all-link">
+                            {{ brend.nomi }} katalogini ochish →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </header>
+
+    <div class="mega-backdrop" id="megaBackdrop"></div>
+
+    <!-- Slide-over Savatcha (Your Bag) -->
+    <div class="cart-backdrop" id="cartBackdrop"></div>
+    <aside class="cart-drawer" id="cartDrawer" aria-label="Savatcha">
+        <div class="cart-drawer-head">
+            <div>
+                <h2>Savatchangiz</h2>
+                <span class="cart-sub" id="cartDrawerSubtitle">0 ta mahsulot</span>
+            </div>
+            <button type="button" class="close-drawer-btn" id="closeCartBtn" aria-label="Yopish">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <div class="cart-drawer-body" id="cartItemsContainer"></div>
+
+        <div class="cart-drawer-foot">
+            <div class="cart-total-row">
+                <span>Jami summa</span>
+                <strong id="cartSubtotal">0 so'm</strong>
+            </div>
+            <a href="{% url 'store:checkout' %}" class="btn-primary-dark ready cart-checkout-link" id="goToCheckoutBtn">
+                Buyurtmani rasmiylashtirish
+            </a>
+        </div>
+    </aside>
+
+    <main class="page-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if tanlangan_brend %}{{ tanlangan_brend.nomi }} — brandbox{% else %}Brendlar — brandbox{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="catalog-page">
+    <div class="catalog-header">
+        <h1 class="catalog-title">
+            {% if tanlangan_brend %}
+                {{ tanlangan_brend.nomi }}
+            {% else %}
+                brandbox Brendlar
+            {% endif %}
+        </h1>
+
+        <div class="catalog-brands-row">
+            <a href="{% url 'store:catalog' %}" class="catalog-filter-link {% if not tanlangan_brend %}active{% endif %}">
+                Barchasi
+            </a>
+            {% for brend in brendlar %}
+                <a
+                    href="{% url 'store:catalog' %}?brend={{ brend.slug }}"
+                    class="catalog-filter-link {% if tanlangan_brend and tanlangan_brend.id == brend.id %}active{% endif %}"
+                >
+                    {{ brend.nomi }}
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if bolimlar %}
+            <div class="catalog-subcats-row">
+                <a
+                    href="{% url 'store:catalog' %}?brend={{ tanlangan_brend.slug }}"
+                    class="subcat-chip {% if not tanlangan_bolim %}active{% endif %}"
+                >
+                    Barcha bo'limlar
+                </a>
+                {% for bolim in bolimlar %}
+                    <a
+                        href="{% url 'store:catalog' %}?brend={{ tanlangan_brend.slug }}&bolim={{ bolim.slug }}"
+                        class="subcat-chip {% if tanlangan_bolim and tanlangan_bolim.id == bolim.id %}active{% endif %}"
+                    >
+                        {{ bolim.nomi }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="editorial-grid">
+        {% for mahsulot in mahsulotlar %}
+            <article class="editorial-card">
+                <a href="{% url 'store:product_detail' mahsulot.slug %}" class="card-link">
+                    <div class="editorial-img-wrap">
+                        {% if mahsulot.yangi %}
+                            <span class="badge">Yangi</span>
+                        {% elif mahsulot.bestseller %}
+                            <span class="badge">Bestseller</span>
+                        {% endif %}
+
+                        {% if mahsulot.asosiy_rasm %}
+                            <img src="{{ mahsulot.asosiy_rasm }}" alt="{{ mahsulot.nomi }}">
+                        {% else %}
+                            <div class="product-placeholder">{{ mahsulot.kategoriya.brend.nomi }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="editorial-meta">
+                        <span class="editorial-date">
+                            {{ mahsulot.kategoriya.brend.nomi }} • {{ mahsulot.kategoriya.nomi }}
+                        </span>
+                        <h2 class="editorial-title">{{ mahsulot.nomi }}</h2>
+                        {% if mahsulot.qisqa_tarif %}
+                            <p class="editorial-desc">{{ mahsulot.qisqa_tarif }}</p>
+                        {% endif %}
+                        {% if mahsulot.boshlangich_narx %}
+                            <p class="editorial-price">{{ mahsulot.boshlangich_narx }} so'm</p>
+                        {% endif %}
+                    </div>
+                </a>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <h3>Bu bo'limda hozircha mahsulot yo'q</h3>
+                <p>Admin paneldan mahsulot qo'shing yoki boshqa brendni tanlang.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

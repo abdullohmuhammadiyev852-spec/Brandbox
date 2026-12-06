@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Buyurtma qabul qilindi — brandbox{% endblock %}
+
+{% block content %}
+<section class="success-page" {% if clear_cart %}data-clear-cart="true"{% endif %}>
+    <div class="success-card">
+        <div class="success-check">✓</div>
+        <h1>Buyurtmangiz qabul qilindi</h1>
+        <p class="success-sub">Buyurtma raqami: <strong>#{{ order.id }}</strong> • Holati: <strong>{{ order.get_holati_display }}</strong></p>
+
+        <div class="success-details">
+            <div><span>Xaridor:</span> <strong>{{ order.ism_familiya }}</strong></div>
+            <div><span>Telefon:</span> <strong>{{ order.telefon }}</strong></div>
+            <div><span>Manzil:</span> <strong>{{ order.shahar_manzil }}</strong></div>
+            <div><span>To'lov usuli:</span> <strong>{{ order.get_tolov_usuli_display }}</strong></div>
+            <div><span>Jami summa:</span> <strong>{{ order.jami_summa }} so'm</strong></div>
+        </div>
+
+        <a href="{% url 'store:home' %}" class="btn-primary-dark ready">Bosh sahifaga qaytish</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Buyurtmani rasmiylashtirish — brandbox{% endblock %}
+
+{% block content %}
+<section class="checkout-page">
+    <h1 class="checkout-title">Buyurtmani rasmiylashtirish</h1>
+
+    {% if xato %}
+        <div class="checkout-error">{{ xato }}</div>
+    {% endif %}
+
+    <div class="checkout-grid">
+        <form method="post" action="{% url 'store:checkout' %}" class="checkout-form" id="checkoutForm">
+            {% csrf_token %}
+            <input type="hidden" name="cart_json" id="checkoutCartJson" value="[]">
+
+            <div class="form-group">
+                <label for="ism_familiya">Ism va familiya</label>
+                <input type="text" id="ism_familiya" name="ism_familiya" required placeholder="Masalan: Abdulloh Karimov">
+            </div>
+
+            <div class="form-group">
+                <label for="telefon">Telefon raqam</label>
+                <input type="tel" id="telefon" name="telefon" required placeholder="+998 90 123 45 67">
+            </div>
+
+            <div class="form-group">
+                <label for="shahar_manzil">Shahar / tuman va yetkazib berish manzili</label>
+                <input type="text" id="shahar_manzil" name="shahar_manzil" required placeholder="Masalan: Toshkent sh., Yunusobod t., ...">
+            </div>
+
+            <div class="form-group">
+                <label>To'lov usuli</label>
+                <div class="payment-options">
+                    <label class="payment-card active">
+                        <input type="radio" name="tolov_usuli" value="karta" checked>
+                        <div>
+                            <strong>Karta orqali</strong>
+                            <small>Click / Payme / Uzcard / Humo</small>
+                        </div>
+                    </label>
+                    <label class="payment-card">
+                        <input type="radio" name="tolov_usuli" value="naqd">
+                        <div>
+                            <strong>Naqd pul</strong>
+                            <small>Kuryer qo'liga topshirishda</small>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="izoh">Qo'shimcha izoh (ixtiyoriy)</label>
+                <textarea id="izoh" name="izoh" rows="3" placeholder="Yetkazib berish vaqti yoki boshqa izoh..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary-dark ready" id="submitOrderBtn">
+                Buyurtmani tasdiqlash
+            </button>
+        </form>
+
+        <aside class="checkout-summary">
+            <h2>Buyurtma tarkibi</h2>
+            <div id="checkoutSummaryItems" class="checkout-items-list"></div>
+            <div class="checkout-summary-row">
+                <span>Yetkazib berish</span>
+                <span>Kelishiladi</span>
+            </div>
+            <div class="checkout-summary-total">
+                <span>Jami</span>
+                <strong id="checkoutTotalAmount">0 so'm</strong>
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}
